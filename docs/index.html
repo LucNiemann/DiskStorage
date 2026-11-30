@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DiskStorage — descubra o que está enchendo seu disco</title>
+<meta name="description" content="Programa gratuito para Windows que mostra o que ocupa espaço no disco e ajuda a liberar.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #12151c;
+    --bg2: #1a1e27;
+    --card: #20252f;
+    --line: #2c3240;
+    --text: #eef1f5;
+    --muted: #98a2b0;
+    --blue: #2f62d6;
+    --blue-hi: #3b78f0;
+    --teal: #18c2c2;
+    --amber: #ffb020;
+    --red: #e0524f;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  a { color: var(--teal); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+  /* ---------- Topo ---------- */
+  header { padding: 18px 0; border-bottom: 1px solid var(--line); }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; letter-spacing: -0.5px; text-decoration: none; color: var(--text); }
+  .logo img { width: 32px; height: 32px; }
+  .logo span { color: var(--teal); }
+  .logo b { font-weight: 800; }
+  header nav a { color: var(--muted); text-decoration: none; margin-left: 22px; font-size: 15px; }
+  header nav a:hover { color: var(--text); }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    display: grid;
+    grid-template-columns: 1fr 1.05fr;
+    gap: 48px;
+    align-items: center;
+    padding: 72px 0 80px;
+  }
+  .badge {
+    display: inline-block; font-size: 13px; color: var(--teal);
+    background: rgba(24, 194, 194, .1); border: 1px solid rgba(24, 194, 194, .3);
+    padding: 4px 12px; border-radius: 99px; margin-bottom: 18px;
+  }
+  h1 { font-size: clamp(36px, 5vw, 54px); line-height: 1.08; letter-spacing: -1.5px; font-weight: 800; }
+  h1 em { font-style: normal; background: linear-gradient(90deg, var(--blue-hi), var(--teal)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { color: var(--muted); font-size: 18px; margin: 20px 0 32px; max-width: 470px; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 12px;
+    background: linear-gradient(135deg, var(--blue), #1c9fb8);
+    color: #fff; text-decoration: none; font-weight: 700; font-size: 18px;
+    padding: 16px 28px; border-radius: 10px;
+    transition: filter .15s, transform .15s;
+  }
+  .btn:hover { filter: brightness(1.12); transform: translateY(-2px); }
+  .btn svg { width: 22px; height: 22px; }
+  .meta { margin-top: 14px; font-size: 14px; color: var(--muted); }
+  .meta code { font-family: "JetBrains Mono", monospace; color: var(--text); }
+
+  /* ---------- Janela do programa (imitação) ---------- */
+  .win {
+    background: #f3f4f6; color: #1d2330;
+    border: 1px solid #3a4050; border-radius: 10px;
+    box-shadow: 0 30px 80px rgba(0,0,0,.5);
+    overflow: hidden; width: 100%; max-width: 500px; justify-self: center;
+    font-family: "Segoe UI", "Inter", sans-serif; font-size: 13px;
+  }
+  .win-bar { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 8px 12px; border-bottom: 1px solid #dde0e5; }
+  .win-bar .tit { display: flex; align-items: center; gap: 8px; }
+  .win-bar img { width: 16px; height: 16px; }
+  .win-bar .ctrls { display: flex; gap: 16px; color: #6b7280; }
+  .win-top { padding: 12px 14px 6px; }
+  .disk { height: 16px; background: #e3e6eb; border: 1px solid #c9ced6; border-radius: 3px; overflow: hidden; }
+  .disk div { height: 100%; width: 99%; background: #06b025; transition: width 1.2s ease, background .4s; }
+  .disk-txt { margin-top: 6px; font-size: 12px; }
+  .disk-txt.alerta { color: #b42318; font-weight: 600; }
+  .tabs { display: flex; gap: 2px; padding: 0 14px; margin-top: 8px; }
+  .tabs span { padding: 5px 10px; background: #e5e7eb; border: 1px solid #d1d5db; border-bottom: 0; border-radius: 4px 4px 0 0; font-size: 12px; color: #4b5563; }
+  .tabs span.on { background: #fff; color: #111827; font-weight: 600; }
+  .pane { background: #fff; border-top: 1px solid #d1d5db; padding: 10px 14px 14px; }
+  .pane-bar { display: flex; gap: 6px; margin-bottom: 8px; }
+  .wbtn { font: inherit; font-size: 12px; padding: 5px 12px; background: #fdfdfd; border: 1px solid #b9bec7; border-radius: 4px; cursor: pointer; color: #1d2330; }
+  .wbtn:hover:not(:disabled) { background: #e8f1ff; border-color: #3b78f0; }
+  .wbtn:disabled { color: #a1a7b0; cursor: default; }
+  .caminho { font-weight: 700; font-size: 12px; margin-bottom: 6px; }
+  table.lista { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .lista th { text-align: left; font-weight: 500; color: #4b5563; background: #f6f7f9; border: 1px solid #e2e5ea; padding: 3px 6px; }
+  .lista td { border: 1px solid #eceef2; padding: 3px 6px; }
+  .lista td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .lista tr.big td { color: #b42318; }
+  .lista tr.sel td { background: #cfe3ff; }
+  .lista tr { cursor: default; }
+  .lista tbody tr { opacity: 0; transform: translateY(-3px); animation: entra .25s forwards; }
+  @keyframes entra { to { opacity: 1; transform: none; } }
+  .status { font-size: 12px; color: #4b5563; margin-top: 8px; min-height: 18px; }
+  .demo-note { text-align: center; font-size: 12px; color: var(--muted); margin-top: 10px; }
+
+  /* ---------- Seções ---------- */
+  section { padding: 72px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 30px; letter-spacing: -0.5px; margin-bottom: 8px; }
+  .sub { color: var(--muted); margin-bottom: 36px; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 24px; }
+  .card h3 { font-size: 17px; margin-bottom: 8px; }
+  .card p, .card li { color: var(--muted); font-size: 15px; }
+  .card ul { padding-left: 18px; margin-top: 6px; }
+  .ico { width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center; margin-bottom: 12px; background: rgba(59,120,240,.14); color: var(--blue-hi); }
+  .ico svg { width: 20px; height: 20px; }
+  .num { font-family: "JetBrains Mono", monospace; color: var(--teal); font-size: 14px; margin-bottom: 10px; }
+
+  .aviso {
+    background: rgba(255, 176, 32, .07); border: 1px solid rgba(255, 176, 32, .35);
+    border-left: 4px solid var(--amber); border-radius: 10px; padding: 24px 26px;
+  }
+  .aviso h3 { color: var(--amber); margin-bottom: 8px; }
+  .aviso p { color: #d8dce1; }
+  .aviso p + p { margin-top: 10px; }
+
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; margin-bottom: 10px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { color: var(--muted); margin-top: 10px; }
+
+  footer { border-top: 1px solid var(--line); padding: 28px 0; color: var(--muted); font-size: 14px; text-align: center; }
+
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; padding: 48px 0 56px; gap: 40px; }
+    .grid2, .grid3 { grid-template-columns: 1fr; }
+    header nav { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="#"><img src="icone.png" alt=""><b>Disk<span>Storage</span></b></a>
+    <nav>
+      <a href="#recursos">Recursos</a>
+      <a href="#como-usar">Como usar</a>
+      <a href="#perguntas">Perguntas</a>
+      <a id="link-codigo" href="#">Código</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <div>
+      <span class="badge">Grátis · Windows 10 e 11</span>
+      <h1>Disco cheio?<br><em>Descubra o culpado.</em></h1>
+      <p class="lead">O DiskStorage mostra pasta por pasta o que está ocupando espaço, lista os programas mais pesados e limpa o que o Windows acumula à toa. Sem instalação, sem propaganda, código aberto.</p>
+      <a class="btn" id="btn-baixar" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6 11l6 6 6-6M4 21h16"/></svg>
+        Baixar DiskStorage.exe
+      </a>
+      <p class="meta" id="versao">Última versão</p>
+    </div>
+
+    <div>
+      <div class="win" aria-label="Demonstração da janela do programa">
+        <div class="win-bar">
+          <span class="tit"><img src="icone.png" alt="">DiskStorage v1.0</span>
+          <span class="ctrls"><span>—</span><span>☐</span><span>✕</span></span>
+        </div>
+        <div class="win-top">
+          <div class="disk"><div id="d-barra"></div></div>
+          <div class="disk-txt alerta" id="d-txt">Usado 109,8 GB de 110,0 GB — Livre: 0,2 GB ⚠ pouco espaço livre</div>
+        </div>
+        <div class="tabs"><span class="on">Pastas</span><span>Maiores arquivos</span><span>Programas</span><span>Limpeza rápida</span></div>
+        <div class="pane">
+          <div class="pane-bar">
+            <button class="wbtn" id="d-analisar">Analisar disco</button>
+            <button class="wbtn" id="d-apagar" disabled>Apagar pasta selecionada</button>
+          </div>
+          <div class="caminho" id="d-caminho">Clique em "Analisar disco".</div>
+          <table class="lista">
+            <thead><tr><th>Pasta</th><th style="text-align:right">Tamanho</th><th style="text-align:right">%</th></tr></thead>
+            <tbody id="d-lista"></tbody>
+          </table>
+          <div class="status" id="d-status"></div>
+        </div>
+      </div>
+      <p class="demo-note">Demonstração interativa. Clique em "Analisar disco" e dê dois cliques nas pastas em vermelho.</p>
+    </div>
+  </div>
+</main>
+
+<section id="recursos">
+  <div class="wrap">
+    <h2>O que ele faz</h2>
+    <p class="sub">Tudo o que você faria na mão para achar o que encheu o disco, num programa só.</p>
+    <div class="grid2">
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
+        <h3>Pastas</h3>
+        <p>Analisa o disco inteiro e mostra as pastas da maior para a menor. Dois cliques entram na pasta, até chegar no que está ocupando espaço. As pastas grandes ficam em vermelho.</p>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></div>
+        <h3>Maiores arquivos</h3>
+        <p>Os 200 maiores arquivos do disco numa lista só, com botão para mostrar no Explorer ou apagar.</p>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>
+        <h3>Programas</h3>
+        <p>Os programas instalados ordenados por tamanho. Achou um que ninguém usa? Um clique abre o desinstalador.</p>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></div>
+        <h3>Limpeza rápida</h3>
+        <p>Calcula e limpa o que o Windows acumula:</p>
+        <ul>
+          <li>temporários e relatórios de erro</li>
+          <li>cache do Windows Update</li>
+          <li>despejos de memória e lixeira</li>
+          <li>opcionais: cache dos navegadores, hibernação e restos de atualização</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="como-usar">
+  <div class="wrap">
+    <h2>Como usar</h2>
+    <p class="sub">Leva menos de um minuto.</p>
+    <div class="grid3">
+      <div class="card">
+        <div class="num">01</div>
+        <h3>Baixe</h3>
+        <p>Clique em "Baixar DiskStorage.exe" e salve onde quiser. Não precisa instalar.</p>
+      </div>
+      <div class="card">
+        <div class="num">02</div>
+        <h3>Abra como administrador</h3>
+        <p>O Windows vai perguntar se permite alterações. Clique em "Sim": é necessário para ler e limpar as pastas do sistema.</p>
+      </div>
+      <div class="card">
+        <div class="num">03</div>
+        <h3>Analise e libere</h3>
+        <p>Clique em "Analisar disco", siga as pastas em vermelho ou use a Limpeza rápida.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="aviso">
+      <h3>Apagar é definitivo</h3>
+      <p>O que o DiskStorage apaga não vai para a lixeira. Ele pede confirmação mostrando o tamanho antes de qualquer exclusão e bloqueia as pastas essenciais do Windows, mas confira o que está apagando.</p>
+      <p>Se a pasta for de um programa, prefira desinstalar pela aba "Programas" em vez de apagar a pasta.</p>
+    </div>
+  </div>
+</section>
+
+<section id="perguntas">
+  <div class="wrap">
+    <h2>Perguntas</h2>
+    <p class="sub">As dúvidas mais comuns.</p>
+    <details>
+      <summary>O Windows mostrou "O Windows protegeu o computador". É vírus?</summary>
+      <p>Não. Esse aviso (SmartScreen) aparece para programas novos que ainda não têm "reputação" com a Microsoft. Clique em "Mais informações" e depois em "Executar assim mesmo". O código é aberto e o .exe é compilado automaticamente pelo próprio GitHub a partir dele.</p>
+    </details>
+    <details>
+      <summary>Por que precisa de administrador?</summary>
+      <p>Várias pastas que mais acumulam lixo (temporários do Windows, cache de atualizações, relatórios de erro) só podem ser lidas e limpas com permissão de administrador.</p>
+    </details>
+    <details>
+      <summary>Ele pode apagar algo importante do Windows?</summary>
+      <p>Não por acidente. A raiz do disco e as pastas Windows, Program Files, ProgramData e Users não podem ser apagadas inteiras, e nada dentro da pasta Windows é apagado pela aba Pastas. As partes do Windows que podem ser limpas com segurança ficam na Limpeza rápida.</p>
+    </details>
+    <details>
+      <summary>A pasta Windows aparece maior do que deveria. Por quê?</summary>
+      <p>O Windows reaproveita o mesmo arquivo em vários lugares (pasta WinSxS). A análise conta cada lugar, então o tamanho mostrado pode ser maior do que o espaço realmente ocupado.</p>
+    </details>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">DiskStorage · código aberto · <a id="link-codigo2" href="#">ver no GitHub</a></div>
+</footer>
+
+<script>
+  // Descobre usuário e repositório pelo endereço (usuario.github.io/repositorio)
+  // e monta os links sozinho, sem precisar editar nada.
+  (function () {
+    var host = location.hostname;
+    var dono = host.endsWith(".github.io") ? host.split(".")[0] : null;
+    var repo = location.pathname.split("/").filter(Boolean)[0] || "DiskStorage";
+    if (!dono) return;
+
+    var base = "https://github.com/" + dono + "/" + repo;
+    document.getElementById("btn-baixar").href = base + "/releases/latest/download/DiskStorage.exe";
+    document.getElementById("link-codigo").href = base;
+    document.getElementById("link-codigo2").href = base;
+
+    fetch("https://api.github.com/repos/" + dono + "/" + repo + "/releases/latest")
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (rel) {
+        if (!rel) return;
+        var data = new Date(rel.published_at).toLocaleDateString("pt-BR");
+        var exe = (rel.assets || []).find(function (a) { return a.name === "DiskStorage.exe"; });
+        var tam = exe ? " · " + Math.max(1, Math.round(exe.size / 1024)) + " KB" : "";
+        document.getElementById("versao").innerHTML =
+          "Versão <code>" + rel.tag_name + "</code> · " + data + tam;
+      })
+      .catch(function () {});
+  })();
+
+  // Demonstração interativa da janela
+  (function () {
+    var arvore = {
+      nome: "C:\\", tam: 109.8, filhos: [
+        { nome: "Windows", tam: 36.7 },
+        { nome: "Program Files", tam: 26.0 },
+        { nome: "ProgramData", tam: 24.0, filhos: [
+          { nome: "BlueStacks_nxt", tam: 19.3, apagavel: true },
+          { nome: "Dell", tam: 2.0 },
+          { nome: "Microsoft", tam: 1.7 },
+          { nome: "Malwarebytes", tam: 0.4 },
+          { nome: "Package Cache", tam: 0.2 }
+        ]},
+        { nome: "Users", tam: 21.6 },
+        { nome: "Program Files (x86)", tam: 14.3 },
+        { nome: "unm2000_Client", tam: 0.6 }
+      ]
+    };
+    var total = 110, usado = 109.8;
+    var lista = document.getElementById("d-lista");
+    var caminho = document.getElementById("d-caminho");
+    var status = document.getElementById("d-status");
+    var btnA = document.getElementById("d-analisar");
+    var btnX = document.getElementById("d-apagar");
+    var barra = document.getElementById("d-barra");
+    var dtxt = document.getElementById("d-txt");
+    var atual = null, pai = null, sel = null;
+
+    function gb(v) { return v.toFixed(1).replace(".", ",") + " GB"; }
+
+    function disco() {
+      var pct = usado / total * 100;
+      barra.style.width = pct + "%";
+      var livre = total - usado;
+      var pouco = livre < total * 0.05;
+      dtxt.className = "disk-txt" + (pouco ? " alerta" : "");
+      dtxt.textContent = "Usado " + gb(usado) + " de " + gb(total) + " — Livre: " + gb(livre) + (pouco ? " ⚠ pouco espaço livre" : "");
+    }
+
+    function mostra(no, anterior) {
+      atual = no; pai = anterior; sel = null; btnX.disabled = true;
+      caminho.textContent = (anterior ? "C:\\" + no.nome : "C:\\") + "  (" + gb(no.tam) + ")";
+      lista.innerHTML = "";
+      no.filhos.slice().sort(function (a, b) { return b.tam - a.tam; }).forEach(function (f, i) {
+        var tr = document.createElement("tr");
+        if (f.tam * 10 >= no.tam) tr.className = "big";
+        tr.style.animationDelay = (i * 60) + "ms";
+        tr.innerHTML = "<td>" + f.nome + "</td><td class='n'>" + gb(f.tam) + "</td><td class='n'>" + (f.tam / no.tam * 100).toFixed(1).replace(".", ",") + " %</td>";
+        tr.onclick = function () {
+          Array.prototype.forEach.call(lista.children, function (r) { r.classList.remove("sel"); });
+          tr.classList.add("sel"); sel = f; btnX.disabled = !f.apagavel;
+        };
+        tr.ondblclick = function () { if (f.filhos) mostra(f, no); };
+        lista.appendChild(tr);
+      });
+      if (anterior) {
+        var volta = document.createElement("tr");
+        volta.innerHTML = "<td colspan='3' style='color:#3b78f0;cursor:pointer'>◀ Voltar</td>";
+        volta.onclick = function () { mostra(anterior, null); };
+        lista.appendChild(volta);
+      }
+      status.textContent = anterior ? "Selecione BlueStacks_nxt e clique em \"Apagar pasta selecionada\"." : "Dê dois cliques em ProgramData: ela costuma ter só 2 a 5 GB.";
+    }
+
+    btnA.onclick = function () {
+      btnA.disabled = true; lista.innerHTML = ""; caminho.textContent = "C:\\";
+      var n = 0, t = setInterval(function () {
+        n += 18734 + Math.floor(Math.random() * 9000);
+        status.textContent = "Analisando... " + n.toLocaleString("pt-BR") + " arquivos";
+      }, 90);
+      setTimeout(function () {
+        clearInterval(t); btnA.disabled = false;
+        mostra(arvore, null);
+      }, 1500);
+    };
+
+    btnX.onclick = function () {
+      if (!sel || !sel.apagavel) return;
+      var f = sel;
+      atual.filhos = atual.filhos.filter(function (x) { return x !== f; });
+      atual.tam -= f.tam; arvore.tam -= f.tam; usado -= f.tam;
+      disco();
+      mostra(atual, pai);
+      status.textContent = "Espaço liberado: " + gb(f.tam) + ". Pronto!";
+    };
+
+    disco();
+  })();
+</script>
+</body>
+</html>

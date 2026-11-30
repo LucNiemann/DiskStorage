@@ -1,0 +1,40 @@
+name: Compilar DiskStorage
+
+# Roda sempre que o código em src/ mudar, ou manualmente pela aba Actions
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - ".github/workflows/build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Compilar DiskStorage.exe
+        shell: cmd
+        run: |
+          "%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /optimize+ /platform:anycpu /codepage:65001 /win32manifest:src\app.manifest /win32icon:src\icone.ico /out:DiskStorage.exe /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Core.dll src\DiskStorage.cs
+
+      - name: Publicar versão
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSAO="v$(tr -d ' \r\n' < src/versao.txt)"
+          if gh release view "$VERSAO" > /dev/null 2>&1; then
+            # mesma versão: só troca o .exe dentro dela
+            gh release upload "$VERSAO" DiskStorage.exe --clobber
+          else
+            gh release create "$VERSAO" DiskStorage.exe \
+              --title "DiskStorage $VERSAO" \
+              --notes "Versão compilada automaticamente a partir do código em src/."
+          fi
