@@ -1,5 +1,7 @@
 # DiskStorage
 
+🇧🇷 Português · [🇺🇸 English](README.en.md)
+
 Programa para Windows que mostra o que está enchendo o disco e ajuda a liberar espaço: pastas e arquivos maiores, programas instalados por tamanho e uma limpeza rápida das partes seguras do sistema.
 
 **[⬇ Baixar a última versão](../../releases/latest/download/DiskStorage.exe)**
@@ -35,6 +37,6 @@ src/                    código do programa
   icone.ico             ícone do programa
   versao.txt            versão publicada
   COMPILAR.bat          compila localmente
-docs/index.html         página do GitHub Pages
+docs/index.html         página do GitHub Pages (português / inglês)
 .github/workflows/      compilação automática
 ```

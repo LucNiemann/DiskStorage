@@ -35,13 +35,59 @@
 
   /* ---------- Topo ---------- */
   header { padding: 18px 0; border-bottom: 1px solid var(--line); }
-  header .wrap { display: flex; align-items: center; justify-content: space-between; }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
   .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; letter-spacing: -0.5px; text-decoration: none; color: var(--text); }
   .logo img { width: 32px; height: 32px; }
   .logo span { color: var(--teal); }
   .logo b { font-weight: 800; }
+  .topo-dir { display: flex; align-items: center; }
   header nav a { color: var(--muted); text-decoration: none; margin-left: 22px; font-size: 15px; }
   header nav a:hover { color: var(--text); }
+  .lang-btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    margin-left: 22px; padding: 6px 12px;
+    background: var(--card); color: var(--text);
+    border: 1px solid var(--line); border-radius: 8px;
+    font: 600 13px "Inter", sans-serif; cursor: pointer;
+  }
+  .lang-btn:hover { border-color: var(--teal); }
+  .lang-btn svg { width: 16px; height: 16px; color: var(--teal); }
+
+  /* ---------- Tela de idioma ---------- */
+  .idioma {
+    position: fixed; inset: 0; z-index: 50;
+    display: none; align-items: center; justify-content: center;
+    background: rgba(10, 12, 18, .78);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    padding: 20px;
+  }
+  .idioma.aberto { display: flex; animation: fade .2s ease; }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  .idioma-card {
+    width: 100%; max-width: 420px;
+    background: var(--bg2); border: 1px solid var(--line); border-radius: 16px;
+    padding: 32px 28px 26px; text-align: center;
+    box-shadow: 0 30px 80px rgba(0,0,0,.5);
+  }
+  .idioma-card img { width: 64px; height: 64px; margin-bottom: 14px; }
+  .idioma-card h2 { font-size: 22px; margin-bottom: 4px; }
+  .idioma-card p { color: var(--muted); font-size: 14px; margin-bottom: 22px; }
+  .opcoes { display: grid; gap: 10px; }
+  .opcao {
+    display: flex; align-items: center; gap: 14px; width: 100%;
+    padding: 14px 16px; text-align: left; cursor: pointer;
+    background: var(--card); color: var(--text);
+    border: 1px solid var(--line); border-radius: 10px;
+    font: 600 16px "Inter", sans-serif;
+    transition: border-color .15s, background .15s;
+  }
+  .opcao:hover, .opcao:focus-visible { border-color: var(--teal); background: #252b36; outline: none; }
+  .opcao.sugerido { border-color: rgba(24,194,194,.55); }
+  .opcao .sigla {
+    display: grid; place-items: center; width: 40px; height: 40px; border-radius: 9px; flex: none;
+    background: linear-gradient(135deg, var(--blue), #1c9fb8); color: #fff; font-size: 14px; font-weight: 800;
+  }
+  .opcao small { display: block; color: var(--muted); font-weight: 400; font-size: 13px; }
 
   /* ---------- Hero ---------- */
   .hero {
@@ -89,11 +135,11 @@
   .disk div { height: 100%; width: 99%; background: #06b025; transition: width 1.2s ease, background .4s; }
   .disk-txt { margin-top: 6px; font-size: 12px; }
   .disk-txt.alerta { color: #b42318; font-weight: 600; }
-  .tabs { display: flex; gap: 2px; padding: 0 14px; margin-top: 8px; }
+  .tabs { display: flex; gap: 2px; padding: 0 14px; margin-top: 8px; flex-wrap: wrap; }
   .tabs span { padding: 5px 10px; background: #e5e7eb; border: 1px solid #d1d5db; border-bottom: 0; border-radius: 4px 4px 0 0; font-size: 12px; color: #4b5563; }
   .tabs span.on { background: #fff; color: #111827; font-weight: 600; }
   .pane { background: #fff; border-top: 1px solid #d1d5db; padding: 10px 14px 14px; }
-  .pane-bar { display: flex; gap: 6px; margin-bottom: 8px; }
+  .pane-bar { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
   .wbtn { font: inherit; font-size: 12px; padding: 5px 12px; background: #fdfdfd; border: 1px solid #b9bec7; border-radius: 4px; cursor: pointer; color: #1d2330; }
   .wbtn:hover:not(:disabled) { background: #e8f1ff; border-color: #3b78f0; }
   .wbtn:disabled { color: #a1a7b0; cursor: default; }
@@ -147,29 +193,48 @@
 </head>
 <body>
 
+<!-- Tela de seleção de idioma -->
+<div class="idioma" id="idioma" role="dialog" aria-modal="true" aria-labelledby="idioma-titulo">
+  <div class="idioma-card">
+    <img src="icone.png" alt="">
+    <h2 id="idioma-titulo">Escolha o idioma</h2>
+    <p>Choose your language</p>
+    <div class="opcoes">
+      <button class="opcao" data-lang="pt"><span class="sigla">PT</span><span>Português<small>Brasil</small></span></button>
+      <button class="opcao" data-lang="en"><span class="sigla">EN</span><span>English<small>United States</small></span></button>
+    </div>
+  </div>
+</div>
+
 <header>
   <div class="wrap">
     <a class="logo" href="#"><img src="icone.png" alt=""><b>Disk<span>Storage</span></b></a>
-    <nav>
-      <a href="#recursos">Recursos</a>
-      <a href="#como-usar">Como usar</a>
-      <a href="#perguntas">Perguntas</a>
-      <a id="link-codigo" href="#">Código</a>
-    </nav>
+    <div class="topo-dir">
+      <nav>
+        <a href="#recursos" data-i18n="nav_recursos">Recursos</a>
+        <a href="#como-usar" data-i18n="nav_como">Como usar</a>
+        <a href="#perguntas" data-i18n="nav_perguntas">Perguntas</a>
+        <a id="link-codigo" href="#" data-i18n="nav_codigo">Código</a>
+      </nav>
+      <button class="lang-btn" id="lang-btn" title="Idioma / Language">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+        <span id="lang-atual">PT</span>
+      </button>
+    </div>
   </div>
 </header>
 
 <main class="wrap">
   <div class="hero">
     <div>
-      <span class="badge">Grátis · Windows 10 e 11</span>
-      <h1>Disco cheio?<br><em>Descubra o culpado.</em></h1>
-      <p class="lead">O DiskStorage mostra pasta por pasta o que está ocupando espaço, lista os programas mais pesados e limpa o que o Windows acumula à toa. Sem instalação, sem propaganda, código aberto.</p>
+      <span class="badge" data-i18n="badge">Grátis · Windows 10 e 11</span>
+      <h1 data-i18n="h1">Disco cheio?<br><em>Descubra o culpado.</em></h1>
+      <p class="lead" data-i18n="lead">O DiskStorage mostra pasta por pasta o que está ocupando espaço, lista os programas mais pesados e limpa o que o Windows acumula à toa. Sem instalação, sem propaganda, código aberto.</p>
       <a class="btn" id="btn-baixar" href="#">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6 11l6 6 6-6M4 21h16"/></svg>
-        Baixar DiskStorage.exe
+        <span data-i18n="baixar">Baixar DiskStorage.exe</span>
       </a>
-      <p class="meta" id="versao">Última versão</p>
+      <p class="meta" id="versao" data-i18n="ultima">Última versão</p>
     </div>
 
     <div>
@@ -180,52 +245,54 @@
         </div>
         <div class="win-top">
           <div class="disk"><div id="d-barra"></div></div>
-          <div class="disk-txt alerta" id="d-txt">Usado 109,8 GB de 110,0 GB — Livre: 0,2 GB ⚠ pouco espaço livre</div>
+          <div class="disk-txt alerta" id="d-txt"></div>
         </div>
-        <div class="tabs"><span class="on">Pastas</span><span>Maiores arquivos</span><span>Programas</span><span>Limpeza rápida</span></div>
+        <div class="tabs">
+          <span class="on" data-i18n="aba_pastas">Pastas</span><span data-i18n="aba_arquivos">Maiores arquivos</span><span data-i18n="aba_programas">Programas</span><span data-i18n="aba_limpeza">Limpeza rápida</span>
+        </div>
         <div class="pane">
           <div class="pane-bar">
-            <button class="wbtn" id="d-analisar">Analisar disco</button>
-            <button class="wbtn" id="d-apagar" disabled>Apagar pasta selecionada</button>
+            <button class="wbtn" id="d-analisar" data-i18n="d_analisar">Analisar disco</button>
+            <button class="wbtn" id="d-apagar" disabled data-i18n="d_apagar">Apagar pasta selecionada</button>
           </div>
-          <div class="caminho" id="d-caminho">Clique em "Analisar disco".</div>
+          <div class="caminho" id="d-caminho"></div>
           <table class="lista">
-            <thead><tr><th>Pasta</th><th style="text-align:right">Tamanho</th><th style="text-align:right">%</th></tr></thead>
+            <thead><tr><th data-i18n="col_pasta">Pasta</th><th style="text-align:right" data-i18n="col_tam">Tamanho</th><th style="text-align:right">%</th></tr></thead>
             <tbody id="d-lista"></tbody>
           </table>
           <div class="status" id="d-status"></div>
         </div>
       </div>
-      <p class="demo-note">Demonstração interativa. Clique em "Analisar disco" e dê dois cliques nas pastas em vermelho.</p>
+      <p class="demo-note" data-i18n="demo_nota">Demonstração interativa. Clique em "Analisar disco" e dê dois cliques nas pastas em vermelho.</p>
     </div>
   </div>
 </main>
 
 <section id="recursos">
   <div class="wrap">
-    <h2>O que ele faz</h2>
-    <p class="sub">Tudo o que você faria na mão para achar o que encheu o disco, num programa só.</p>
+    <h2 data-i18n="rec_titulo">O que ele faz</h2>
+    <p class="sub" data-i18n="rec_sub">Tudo o que você faria na mão para achar o que encheu o disco, num programa só.</p>
     <div class="grid2">
       <div class="card">
         <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
-        <h3>Pastas</h3>
-        <p>Analisa o disco inteiro e mostra as pastas da maior para a menor. Dois cliques entram na pasta, até chegar no que está ocupando espaço. As pastas grandes ficam em vermelho.</p>
+        <h3 data-i18n="r1_t">Pastas</h3>
+        <p data-i18n="r1_p">Analisa o disco inteiro e mostra as pastas da maior para a menor. Dois cliques entram na pasta, até chegar no que está ocupando espaço. As pastas grandes ficam em vermelho.</p>
       </div>
       <div class="card">
         <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></div>
-        <h3>Maiores arquivos</h3>
-        <p>Os 200 maiores arquivos do disco numa lista só, com botão para mostrar no Explorer ou apagar.</p>
+        <h3 data-i18n="r2_t">Maiores arquivos</h3>
+        <p data-i18n="r2_p">Os 200 maiores arquivos do disco numa lista só, com botão para mostrar no Explorer ou apagar.</p>
       </div>
       <div class="card">
         <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>
-        <h3>Programas</h3>
-        <p>Os programas instalados ordenados por tamanho. Achou um que ninguém usa? Um clique abre o desinstalador.</p>
+        <h3 data-i18n="r3_t">Programas</h3>
+        <p data-i18n="r3_p">Os programas instalados ordenados por tamanho. Achou um que ninguém usa? Um clique abre o desinstalador.</p>
       </div>
       <div class="card">
         <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></div>
-        <h3>Limpeza rápida</h3>
-        <p>Calcula e limpa o que o Windows acumula:</p>
-        <ul>
+        <h3 data-i18n="r4_t">Limpeza rápida</h3>
+        <p data-i18n="r4_p">Calcula e limpa o que o Windows acumula:</p>
+        <ul data-i18n="r4_lista">
           <li>temporários e relatórios de erro</li>
           <li>cache do Windows Update</li>
           <li>despejos de memória e lixeira</li>
@@ -238,23 +305,23 @@
 
 <section id="como-usar">
   <div class="wrap">
-    <h2>Como usar</h2>
-    <p class="sub">Leva menos de um minuto.</p>
+    <h2 data-i18n="como_titulo">Como usar</h2>
+    <p class="sub" data-i18n="como_sub">Leva menos de um minuto.</p>
     <div class="grid3">
       <div class="card">
         <div class="num">01</div>
-        <h3>Baixe</h3>
-        <p>Clique em "Baixar DiskStorage.exe" e salve onde quiser. Não precisa instalar.</p>
+        <h3 data-i18n="c1_t">Baixe</h3>
+        <p data-i18n="c1_p">Clique em "Baixar DiskStorage.exe" e salve onde quiser. Não precisa instalar.</p>
       </div>
       <div class="card">
         <div class="num">02</div>
-        <h3>Abra como administrador</h3>
-        <p>O Windows vai perguntar se permite alterações. Clique em "Sim": é necessário para ler e limpar as pastas do sistema.</p>
+        <h3 data-i18n="c2_t">Abra como administrador</h3>
+        <p data-i18n="c2_p">O Windows vai perguntar se permite alterações. Clique em "Sim": é necessário para ler e limpar as pastas do sistema.</p>
       </div>
       <div class="card">
         <div class="num">03</div>
-        <h3>Analise e libere</h3>
-        <p>Clique em "Analisar disco", siga as pastas em vermelho ou use a Limpeza rápida.</p>
+        <h3 data-i18n="c3_t">Analise e libere</h3>
+        <p data-i18n="c3_p">Clique em "Analisar disco", siga as pastas em vermelho ou use a Limpeza rápida.</p>
       </div>
     </div>
   </div>
@@ -263,43 +330,221 @@
 <section>
   <div class="wrap">
     <div class="aviso">
-      <h3>Apagar é definitivo</h3>
-      <p>O que o DiskStorage apaga não vai para a lixeira. Ele pede confirmação mostrando o tamanho antes de qualquer exclusão e bloqueia as pastas essenciais do Windows, mas confira o que está apagando.</p>
-      <p>Se a pasta for de um programa, prefira desinstalar pela aba "Programas" em vez de apagar a pasta.</p>
+      <h3 data-i18n="av_t">Apagar é definitivo</h3>
+      <p data-i18n="av_p1">O que o DiskStorage apaga não vai para a lixeira. Ele pede confirmação mostrando o tamanho antes de qualquer exclusão e bloqueia as pastas essenciais do Windows, mas confira o que está apagando.</p>
+      <p data-i18n="av_p2">Se a pasta for de um programa, prefira desinstalar pela aba "Programas" em vez de apagar a pasta.</p>
     </div>
   </div>
 </section>
 
 <section id="perguntas">
   <div class="wrap">
-    <h2>Perguntas</h2>
-    <p class="sub">As dúvidas mais comuns.</p>
+    <h2 data-i18n="faq_titulo">Perguntas</h2>
+    <p class="sub" data-i18n="faq_sub">As dúvidas mais comuns.</p>
     <details>
-      <summary>O Windows mostrou "O Windows protegeu o computador". É vírus?</summary>
-      <p>Não. Esse aviso (SmartScreen) aparece para programas novos que ainda não têm "reputação" com a Microsoft. Clique em "Mais informações" e depois em "Executar assim mesmo". O código é aberto e o .exe é compilado automaticamente pelo próprio GitHub a partir dele.</p>
+      <summary data-i18n="f1_q">O Windows mostrou "O Windows protegeu o computador". É vírus?</summary>
+      <p data-i18n="f1_a">Não. Esse aviso (SmartScreen) aparece para programas novos que ainda não têm "reputação" com a Microsoft. Clique em "Mais informações" e depois em "Executar assim mesmo". O código é aberto e o .exe é compilado automaticamente pelo próprio GitHub a partir dele.</p>
     </details>
     <details>
-      <summary>Por que precisa de administrador?</summary>
-      <p>Várias pastas que mais acumulam lixo (temporários do Windows, cache de atualizações, relatórios de erro) só podem ser lidas e limpas com permissão de administrador.</p>
+      <summary data-i18n="f2_q">Por que precisa de administrador?</summary>
+      <p data-i18n="f2_a">Várias pastas que mais acumulam lixo (temporários do Windows, cache de atualizações, relatórios de erro) só podem ser lidas e limpas com permissão de administrador.</p>
     </details>
     <details>
-      <summary>Ele pode apagar algo importante do Windows?</summary>
-      <p>Não por acidente. A raiz do disco e as pastas Windows, Program Files, ProgramData e Users não podem ser apagadas inteiras, e nada dentro da pasta Windows é apagado pela aba Pastas. As partes do Windows que podem ser limpas com segurança ficam na Limpeza rápida.</p>
+      <summary data-i18n="f3_q">Ele pode apagar algo importante do Windows?</summary>
+      <p data-i18n="f3_a">Não por acidente. A raiz do disco e as pastas Windows, Program Files, ProgramData e Users não podem ser apagadas inteiras, e nada dentro da pasta Windows é apagado pela aba Pastas. As partes do Windows que podem ser limpas com segurança ficam na Limpeza rápida.</p>
     </details>
     <details>
-      <summary>A pasta Windows aparece maior do que deveria. Por quê?</summary>
-      <p>O Windows reaproveita o mesmo arquivo em vários lugares (pasta WinSxS). A análise conta cada lugar, então o tamanho mostrado pode ser maior do que o espaço realmente ocupado.</p>
+      <summary data-i18n="f4_q">A pasta Windows aparece maior do que deveria. Por quê?</summary>
+      <p data-i18n="f4_a">O Windows reaproveita o mesmo arquivo em vários lugares (pasta WinSxS). A análise conta cada lugar, então o tamanho mostrado pode ser maior do que o espaço realmente ocupado.</p>
+    </details>
+    <details>
+      <summary data-i18n="f5_q">O programa está em qual idioma?</summary>
+      <p data-i18n="f5_a">O programa está em português. Esta página está disponível em português e inglês.</p>
     </details>
   </div>
 </section>
 
 <footer>
-  <div class="wrap">DiskStorage · código aberto · <a id="link-codigo2" href="#">ver no GitHub</a></div>
+  <div class="wrap"><span data-i18n="rodape">DiskStorage · código aberto ·</span> <a id="link-codigo2" href="#" data-i18n="ver_github">ver no GitHub</a></div>
 </footer>
 
 <script>
+  // ================================================================ textos
+  var TEXTOS = {
+    pt: {
+      _title: "DiskStorage — descubra o que está enchendo seu disco",
+      _desc: "Programa gratuito para Windows que mostra o que ocupa espaço no disco e ajuda a liberar.",
+      _htmlLang: "pt-BR",
+      nav_recursos: "Recursos", nav_como: "Como usar", nav_perguntas: "Perguntas", nav_codigo: "Código",
+      badge: "Grátis · Windows 10 e 11",
+      h1: "Disco cheio?<br><em>Descubra o culpado.</em>",
+      lead: "O DiskStorage mostra pasta por pasta o que está ocupando espaço, lista os programas mais pesados e limpa o que o Windows acumula à toa. Sem instalação, sem propaganda, código aberto.",
+      baixar: "Baixar DiskStorage.exe",
+      ultima: "Última versão",
+      versao_fmt: "Versão <code>{v}</code> · {d}{t}",
+      aba_pastas: "Pastas", aba_arquivos: "Maiores arquivos", aba_programas: "Programas", aba_limpeza: "Limpeza rápida",
+      d_analisar: "Analisar disco", d_apagar: "Apagar pasta selecionada",
+      col_pasta: "Pasta", col_tam: "Tamanho",
+      demo_nota: "Demonstração interativa. Clique em \"Analisar disco\" e dê dois cliques nas pastas em vermelho.",
+      d_inicio: "Clique em \"Analisar disco\".",
+      d_disco: "Usado {u} de {t} — Livre: {l}",
+      d_pouco: " ⚠ pouco espaço livre",
+      d_analisando: "Analisando... {n} arquivos",
+      d_dica_raiz: "Dê dois cliques em ProgramData: ela costuma ter só 2 a 5 GB.",
+      d_dica_pd: "Selecione BlueStacks_nxt e clique em \"Apagar pasta selecionada\".",
+      d_voltar: "◀ Voltar",
+      d_liberado: "Espaço liberado: {g}. Pronto!",
+      rec_titulo: "O que ele faz",
+      rec_sub: "Tudo o que você faria na mão para achar o que encheu o disco, num programa só.",
+      r1_t: "Pastas", r1_p: "Analisa o disco inteiro e mostra as pastas da maior para a menor. Dois cliques entram na pasta, até chegar no que está ocupando espaço. As pastas grandes ficam em vermelho.",
+      r2_t: "Maiores arquivos", r2_p: "Os 200 maiores arquivos do disco numa lista só, com botão para mostrar no Explorer ou apagar.",
+      r3_t: "Programas", r3_p: "Os programas instalados ordenados por tamanho. Achou um que ninguém usa? Um clique abre o desinstalador.",
+      r4_t: "Limpeza rápida", r4_p: "Calcula e limpa o que o Windows acumula:",
+      r4_lista: "<li>temporários e relatórios de erro</li><li>cache do Windows Update</li><li>despejos de memória e lixeira</li><li>opcionais: cache dos navegadores, hibernação e restos de atualização</li>",
+      como_titulo: "Como usar", como_sub: "Leva menos de um minuto.",
+      c1_t: "Baixe", c1_p: "Clique em \"Baixar DiskStorage.exe\" e salve onde quiser. Não precisa instalar.",
+      c2_t: "Abra como administrador", c2_p: "O Windows vai perguntar se permite alterações. Clique em \"Sim\": é necessário para ler e limpar as pastas do sistema.",
+      c3_t: "Analise e libere", c3_p: "Clique em \"Analisar disco\", siga as pastas em vermelho ou use a Limpeza rápida.",
+      av_t: "Apagar é definitivo",
+      av_p1: "O que o DiskStorage apaga não vai para a lixeira. Ele pede confirmação mostrando o tamanho antes de qualquer exclusão e bloqueia as pastas essenciais do Windows, mas confira o que está apagando.",
+      av_p2: "Se a pasta for de um programa, prefira desinstalar pela aba \"Programas\" em vez de apagar a pasta.",
+      faq_titulo: "Perguntas", faq_sub: "As dúvidas mais comuns.",
+      f1_q: "O Windows mostrou \"O Windows protegeu o computador\". É vírus?",
+      f1_a: "Não. Esse aviso (SmartScreen) aparece para programas novos que ainda não têm \"reputação\" com a Microsoft. Clique em \"Mais informações\" e depois em \"Executar assim mesmo\". O código é aberto e o .exe é compilado automaticamente pelo próprio GitHub a partir dele.",
+      f2_q: "Por que precisa de administrador?",
+      f2_a: "Várias pastas que mais acumulam lixo (temporários do Windows, cache de atualizações, relatórios de erro) só podem ser lidas e limpas com permissão de administrador.",
+      f3_q: "Ele pode apagar algo importante do Windows?",
+      f3_a: "Não por acidente. A raiz do disco e as pastas Windows, Program Files, ProgramData e Users não podem ser apagadas inteiras, e nada dentro da pasta Windows é apagado pela aba Pastas. As partes do Windows que podem ser limpas com segurança ficam na Limpeza rápida.",
+      f4_q: "A pasta Windows aparece maior do que deveria. Por quê?",
+      f4_a: "O Windows reaproveita o mesmo arquivo em vários lugares (pasta WinSxS). A análise conta cada lugar, então o tamanho mostrado pode ser maior do que o espaço realmente ocupado.",
+      f5_q: "O programa está em qual idioma?",
+      f5_a: "O programa está em português. Esta página está disponível em português e inglês.",
+      rodape: "DiskStorage · código aberto ·", ver_github: "ver no GitHub"
+    },
+    en: {
+      _title: "DiskStorage — find out what is filling up your disk",
+      _desc: "Free Windows program that shows what is taking up disk space and helps you free it.",
+      _htmlLang: "en",
+      nav_recursos: "Features", nav_como: "How to use", nav_perguntas: "FAQ", nav_codigo: "Code",
+      badge: "Free · Windows 10 and 11",
+      h1: "Disk full?<br><em>Find the culprit.</em>",
+      lead: "DiskStorage shows folder by folder what is taking up space, lists the heaviest programs and cleans up what Windows piles up for nothing. No install, no ads, open source.",
+      baixar: "Download DiskStorage.exe",
+      ultima: "Latest version",
+      versao_fmt: "Version <code>{v}</code> · {d}{t}",
+      aba_pastas: "Pastas", aba_arquivos: "Maiores arquivos", aba_programas: "Programas", aba_limpeza: "Limpeza rápida",
+      d_analisar: "Analisar disco", d_apagar: "Apagar pasta selecionada",
+      col_pasta: "Pasta", col_tam: "Tamanho",
+      demo_nota: "Interactive demo (the program itself is in Portuguese). Click \"Analisar disco\" (Analyze disk) and double-click the folders in red.",
+      d_inicio: "Click \"Analisar disco\".",
+      d_disco: "Used {u} of {t} — Free: {l}",
+      d_pouco: " ⚠ low disk space",
+      d_analisando: "Analyzing... {n} files",
+      d_dica_raiz: "Double-click ProgramData: it is usually only 2 to 5 GB.",
+      d_dica_pd: "Select BlueStacks_nxt and click \"Apagar pasta selecionada\" (Delete selected folder).",
+      d_voltar: "◀ Back",
+      d_liberado: "Space freed: {g}. Done!",
+      rec_titulo: "What it does",
+      rec_sub: "Everything you would do by hand to find what filled your disk, in a single program.",
+      r1_t: "Folders", r1_p: "Scans the whole disk and lists folders from largest to smallest. Double-click to go into a folder until you reach what is taking up space. Large folders are shown in red.",
+      r2_t: "Largest files", r2_p: "The 200 largest files on the disk in one list, with buttons to show them in Explorer or delete them.",
+      r3_t: "Programs", r3_p: "Installed programs sorted by size. Found one nobody uses? One click opens its uninstaller.",
+      r4_t: "Quick cleanup", r4_p: "Measures and cleans what Windows piles up:",
+      r4_lista: "<li>temporary files and error reports</li><li>Windows Update cache</li><li>memory dumps and Recycle Bin</li><li>optional: browser caches, hibernation file and leftover update files</li>",
+      como_titulo: "How to use", como_sub: "It takes less than a minute.",
+      c1_t: "Download", c1_p: "Click \"Download DiskStorage.exe\" and save it anywhere. No install needed.",
+      c2_t: "Open as administrator", c2_p: "Windows will ask if you allow changes. Click \"Yes\": it is needed to read and clean system folders.",
+      c3_t: "Analyze and free up", c3_p: "Click \"Analisar disco\" (Analyze disk), follow the folders in red or use the quick cleanup.",
+      av_t: "Deleting is permanent",
+      av_p1: "What DiskStorage deletes does not go to the Recycle Bin. It asks for confirmation showing the size before any deletion and blocks essential Windows folders, but double-check what you are deleting.",
+      av_p2: "If the folder belongs to a program, uninstall it from the \"Programas\" (Programs) tab instead of deleting the folder.",
+      faq_titulo: "FAQ", faq_sub: "The most common questions.",
+      f1_q: "Windows showed \"Windows protected your PC\". Is it a virus?",
+      f1_a: "No. This warning (SmartScreen) appears for new programs that don't have a \"reputation\" with Microsoft yet. Click \"More info\" and then \"Run anyway\". The code is open source and the .exe is built automatically by GitHub itself from it.",
+      f2_q: "Why does it need administrator rights?",
+      f2_a: "Several folders that pile up the most junk (Windows temp files, update cache, error reports) can only be read and cleaned with administrator permission.",
+      f3_q: "Can it delete something important from Windows?",
+      f3_a: "Not by accident. The drive root and the Windows, Program Files, ProgramData and Users folders can't be deleted as a whole, and nothing inside the Windows folder can be deleted from the Folders tab. The parts of Windows that are safe to clean are in the quick cleanup.",
+      f4_q: "The Windows folder looks bigger than it should. Why?",
+      f4_a: "Windows reuses the same file in several places (WinSxS folder). The scan counts each place, so the size shown can be larger than the space actually used.",
+      f5_q: "What language is the program in?",
+      f5_a: "The program is in Portuguese. This page is available in Portuguese and English.",
+      rodape: "DiskStorage · open source ·", ver_github: "view on GitHub"
+    }
+  };
+
+  var LANG = "pt";
+  var ultimaRelease = null;
+  function T(chave, vars) {
+    var s = (TEXTOS[LANG] && TEXTOS[LANG][chave]) || TEXTOS.pt[chave] || "";
+    if (vars) for (var k in vars) s = s.split("{" + k + "}").join(vars[k]);
+    return s;
+  }
+
+  function guardaIdioma(l) { try { localStorage.setItem("diskstorage-idioma", l); } catch (e) {} }
+  function idiomaGuardado() { try { return localStorage.getItem("diskstorage-idioma"); } catch (e) { return null; } }
+
+  function aplicaIdioma(l) {
+    LANG = TEXTOS[l] ? l : "pt";
+    document.documentElement.lang = T("_htmlLang");
+    document.title = T("_title");
+    document.querySelector('meta[name="description"]').setAttribute("content", T("_desc"));
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      var k = el.getAttribute("data-i18n");
+      if (TEXTOS[LANG][k] !== undefined) el.innerHTML = TEXTOS[LANG][k];
+    });
+    document.getElementById("lang-atual").textContent = LANG.toUpperCase();
+    mostraVersao();
+    if (window.demoTraduz) window.demoTraduz();
+  }
+
+  // ================================================================ tela de idioma
+  (function () {
+    var tela = document.getElementById("idioma");
+    var param = new URLSearchParams(location.search).get("lang");
+    var guardado = idiomaGuardado();
+    var sugerido = (navigator.language || "pt").toLowerCase().indexOf("pt") === 0 ? "pt" : "en";
+
+    function abre() {
+      tela.classList.add("aberto");
+      tela.querySelectorAll(".opcao").forEach(function (b) {
+        b.classList.toggle("sugerido", b.getAttribute("data-lang") === (guardado || sugerido));
+      });
+      var foco = tela.querySelector('.opcao[data-lang="' + (guardado || sugerido) + '"]');
+      if (foco) foco.focus();
+    }
+    function fecha() { tela.classList.remove("aberto"); }
+
+    tela.querySelectorAll(".opcao").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var l = b.getAttribute("data-lang");
+        guardado = l;
+        guardaIdioma(l);
+        aplicaIdioma(l);
+        fecha();
+      });
+    });
+    tela.addEventListener("click", function (e) { if (e.target === tela && idiomaGuardado()) fecha(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && idiomaGuardado()) fecha(); });
+    document.getElementById("lang-btn").addEventListener("click", abre);
+
+    if (param && TEXTOS[param]) { guardaIdioma(param); aplicaIdioma(param); }
+    else if (guardado) aplicaIdioma(guardado);
+    else { aplicaIdioma(sugerido); abre(); }
+  })();
+
+  // ================================================================ links e versão
   // Descobre usuário e repositório pelo endereço (usuario.github.io/repositorio)
   // e monta os links sozinho, sem precisar editar nada.
+  function mostraVersao() {
+    var el = document.getElementById("versao");
+    if (!ultimaRelease) { el.innerHTML = T("ultima"); return; }
+    var data = new Date(ultimaRelease.published_at).toLocaleDateString(LANG === "pt" ? "pt-BR" : "en-US");
+    var exe = (ultimaRelease.assets || []).find(function (a) { return a.name === "DiskStorage.exe"; });
+    var tam = exe ? " · " + Math.max(1, Math.round(exe.size / 1024)) + " KB" : "";
+    el.innerHTML = T("versao_fmt", { v: ultimaRelease.tag_name, d: data, t: tam });
+  }
+
   (function () {
     var host = location.hostname;
     var dono = host.endsWith(".github.io") ? host.split(".")[0] : null;
@@ -313,18 +558,11 @@
 
     fetch("https://api.github.com/repos/" + dono + "/" + repo + "/releases/latest")
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (rel) {
-        if (!rel) return;
-        var data = new Date(rel.published_at).toLocaleDateString("pt-BR");
-        var exe = (rel.assets || []).find(function (a) { return a.name === "DiskStorage.exe"; });
-        var tam = exe ? " · " + Math.max(1, Math.round(exe.size / 1024)) + " KB" : "";
-        document.getElementById("versao").innerHTML =
-          "Versão <code>" + rel.tag_name + "</code> · " + data + tam;
-      })
+      .then(function (rel) { if (rel) { ultimaRelease = rel; mostraVersao(); } })
       .catch(function () {});
   })();
 
-  // Demonstração interativa da janela
+  // ================================================================ demonstração interativa
   (function () {
     var arvore = {
       nome: "C:\\", tam: 109.8, filhos: [
@@ -351,16 +589,24 @@
     var barra = document.getElementById("d-barra");
     var dtxt = document.getElementById("d-txt");
     var atual = null, pai = null, sel = null;
+    var estado = "inicio"; // inicio | analisando | lista | liberado
+    var ultimoLiberado = 0;
 
-    function gb(v) { return v.toFixed(1).replace(".", ",") + " GB"; }
+    function gb(v) {
+      var s = v.toFixed(1);
+      return (LANG === "pt" ? s.replace(".", ",") : s) + " GB";
+    }
+    function pct(v) {
+      var s = v.toFixed(1);
+      return (LANG === "pt" ? s.replace(".", ",") : s) + " %";
+    }
 
     function disco() {
-      var pct = usado / total * 100;
-      barra.style.width = pct + "%";
+      barra.style.width = (usado / total * 100) + "%";
       var livre = total - usado;
       var pouco = livre < total * 0.05;
       dtxt.className = "disk-txt" + (pouco ? " alerta" : "");
-      dtxt.textContent = "Usado " + gb(usado) + " de " + gb(total) + " — Livre: " + gb(livre) + (pouco ? " ⚠ pouco espaço livre" : "");
+      dtxt.textContent = T("d_disco", { u: gb(usado), t: gb(total), l: gb(livre) }) + (pouco ? T("d_pouco") : "");
     }
 
     function mostra(no, anterior) {
@@ -371,31 +617,34 @@
         var tr = document.createElement("tr");
         if (f.tam * 10 >= no.tam) tr.className = "big";
         tr.style.animationDelay = (i * 60) + "ms";
-        tr.innerHTML = "<td>" + f.nome + "</td><td class='n'>" + gb(f.tam) + "</td><td class='n'>" + (f.tam / no.tam * 100).toFixed(1).replace(".", ",") + " %</td>";
+        tr.innerHTML = "<td>" + f.nome + "</td><td class='n'>" + gb(f.tam) + "</td><td class='n'>" + pct(f.tam / no.tam * 100) + "</td>";
         tr.onclick = function () {
           Array.prototype.forEach.call(lista.children, function (r) { r.classList.remove("sel"); });
           tr.classList.add("sel"); sel = f; btnX.disabled = !f.apagavel;
         };
-        tr.ondblclick = function () { if (f.filhos) mostra(f, no); };
+        tr.ondblclick = function () { if (f.filhos) { estado = "lista"; mostra(f, no); } };
         lista.appendChild(tr);
       });
       if (anterior) {
         var volta = document.createElement("tr");
-        volta.innerHTML = "<td colspan='3' style='color:#3b78f0;cursor:pointer'>◀ Voltar</td>";
-        volta.onclick = function () { mostra(anterior, null); };
+        volta.innerHTML = "<td colspan='3' style='color:#3b78f0;cursor:pointer'>" + T("d_voltar") + "</td>";
+        volta.onclick = function () { estado = "lista"; mostra(anterior, null); };
         lista.appendChild(volta);
       }
-      status.textContent = anterior ? "Selecione BlueStacks_nxt e clique em \"Apagar pasta selecionada\"." : "Dê dois cliques em ProgramData: ela costuma ter só 2 a 5 GB.";
+      if (estado === "liberado") status.textContent = T("d_liberado", { g: gb(ultimoLiberado) });
+      else status.textContent = anterior ? T("d_dica_pd") : T("d_dica_raiz");
     }
 
     btnA.onclick = function () {
       btnA.disabled = true; lista.innerHTML = ""; caminho.textContent = "C:\\";
+      estado = "analisando";
       var n = 0, t = setInterval(function () {
         n += 18734 + Math.floor(Math.random() * 9000);
-        status.textContent = "Analisando... " + n.toLocaleString("pt-BR") + " arquivos";
+        status.textContent = T("d_analisando", { n: n.toLocaleString(LANG === "pt" ? "pt-BR" : "en-US") });
       }, 90);
       setTimeout(function () {
         clearInterval(t); btnA.disabled = false;
+        estado = "lista";
         mostra(arvore, null);
       }, 1500);
     };
@@ -405,12 +654,21 @@
       var f = sel;
       atual.filhos = atual.filhos.filter(function (x) { return x !== f; });
       atual.tam -= f.tam; arvore.tam -= f.tam; usado -= f.tam;
+      ultimoLiberado = f.tam;
+      estado = "liberado";
       disco();
       mostra(atual, pai);
-      status.textContent = "Espaço liberado: " + gb(f.tam) + ". Pronto!";
+    };
+
+    // Chamado quando o idioma muda: refaz os textos da demonstração
+    window.demoTraduz = function () {
+      disco();
+      if (estado === "inicio") { caminho.textContent = T("d_inicio"); status.textContent = ""; }
+      else if (estado !== "analisando" && atual) mostra(atual, pai);
     };
 
     disco();
+    caminho.textContent = T("d_inicio");
   })();
 </script>
 </body>
