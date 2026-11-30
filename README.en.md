@@ -6,14 +6,14 @@ Windows program that shows what is filling up your disk and helps you free space
 
 **[⬇ Download the latest version](../../releases/latest/download/DiskStorage.exe)**
 
-> The program interface is in Portuguese.
+> The program is in English and Portuguese: it opens in your Windows language, and you can switch in the top corner of the window.
 
 ## What it does
 
-- **Folders (Pastas)** — scans the disk and lists folders from largest to smallest. Double-click to go into a folder until you find what is taking up space. Folders with 10% or more are shown in red.
-- **Largest files (Maiores arquivos)** — the 200 largest files on the disk, with options to show them in Explorer or delete them.
-- **Programs (Programas)** — installed programs sorted by size, with a button to open the uninstaller.
-- **Quick cleanup (Limpeza rápida)** — measures and cleans:
+- **Folders** — scans the disk and lists folders from largest to smallest. Double-click to go into a folder until you find what is taking up space. Folders with 10% or more are shown in red.
+- **Largest files** — the 200 largest files on the disk, with options to show them in Explorer or delete them.
+- **Programs** — installed programs sorted by size, with a button to open the uninstaller.
+- **Quick cleanup** — measures and cleans:
   - user and Windows temporary files
   - Windows Update and Delivery Optimization cache
   - error reports and memory dumps

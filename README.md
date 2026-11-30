@@ -6,6 +6,8 @@ Programa para Windows que mostra o que está enchendo o disco e ajuda a liberar 
 
 **[⬇ Baixar a última versão](../../releases/latest/download/DiskStorage.exe)**
 
+> O programa está em português e inglês: abre no idioma do Windows e dá para trocar no canto de cima da janela.
+
 ## O que ele faz
 
 - **Pastas** — analisa o disco e lista as pastas da maior para a menor. Dois cliques entram na pasta, até achar o que ocupa espaço. Pastas com 10% ou mais ficam em vermelho.
